@@ -151,8 +151,6 @@
 
 #page(margin: (top: 3cm, bottom: 2.5cm, left: 2.5cm, right: 2.5cm), header: none, footer: none)[
   #v(1.5cm)
-  #text(size: 10.5pt, weight: "bold", fill: accent-color, tracking: 1.5pt)[TECHNISCHE SYSTEMDOKUMENTATION]
-  #v(0.5cm)
   #text(size: 30pt, weight: "bold", fill: primary-color)[HWR Novice]
   #v(0.2cm)
   #text(size: 16pt, fill: muted-color)[Entwicklerdokumentation]
@@ -169,9 +167,9 @@
   #grid(
     columns: (28%, 72%),
     row-gutter: 10pt,
-    [*Version*], [`0.0.1`],
+    [*Version*], [`1.0.0`],
     [*Datum*], [29. November 2026],
-    [*Kontext*], [Modul Software-Engineering, Gruppe F (HWR Berlin)],
+    [*Modul/Gruppe*], [Modul Software-Engineering, Gruppe F (HWR Berlin)],
     [*Team*], [Melvin Focke, Finn Margraf, Oleksii Khmara, Marc-Michel Münch],
   )
 ]
@@ -206,7 +204,7 @@ Das System ist in vier klar getrennte Schichten aufgebaut:
 #layer-box(
   "1. Präsentationsschicht (Client & SSR)",
   "src/routes/, src/lib/components/, src/lib/pomodoro.svelte.ts",
-  [Svelte-5-Komponenten (Runes-Modus), Route-Group-Layouts sowie clientseitiger Timer-State (`localStorage`) und Formular-Ladezustände (`Pending`).],
+  [Svelte-5-Komponenten, Route-Group-Layouts sowie clientseitiger Timer-State (`localStorage`) und Formular-Ladezustände (`Pending`).],
 )
 #align(center, text(size: 9pt, fill: muted-color)[↓ HTTP / Form Actions / JSON ↓])
 #layer-box(
@@ -242,7 +240,7 @@ Das System ist in vier klar getrennte Schichten aufgebaut:
 #table(
   columns: (23%, 27%, 15%, 35%),
   [Kategorie], [Technologie], [Version], [Zweck],
-  [Runtime], [Node.js], [`26-slim` (Docker), `>= 22.18` lokal], [Server-Runtime & Type-Stripping in Scripts],
+  [Runtime], [Node.js], [`26-slim` (Docker), `>= 26 (lts)` lokal], [Server-Runtime & Type-Stripping in Scripts],
   [Framework], [`@sveltejs/kit` / `svelte`], [`^3.0.0` / `^5.57.1`], [Full-Stack-Routing, SSR, Form Actions, Runes-UI],
   [Adapter & Build], [`@sveltejs/adapter-node`, `vite`], [`^6.0.1`, `^8.3.0`], [Node-HTTP-Server-Build & Dev-Server],
   [Sprache], [`typescript`], [`^6.0.3`], [Statische Typisierung (`strict: true`)],
@@ -335,8 +333,8 @@ Das Schema (`src/lib/server/db/schema.ts`) umfasst *9 Tabellen*. Primärschlüss
 
 == Voraussetzungen
 
-- *Node.js >= 22.18* (im Docker-Image `node:26-slim`) und *npm*.
-- *Native Build-Tools:* `python3`, `make`, C++-Compiler (für `better-sqlite3` und `argon2`).
+- *Node.js >= 26 (lts)* (im Docker-Image `node:26-slim`) und *npm*.
+- *Native Build-Tools:* `python3`, `make`, C++-Compiler (optional, für `better-sqlite3` und `argon2`).
 - *Docker* (optional, für containerisierten Betrieb).
 
 == Lokales Setup, Build und Docker
@@ -350,7 +348,7 @@ cp .env.example .env          # DATABASE_URL prüfen (z. B. ./data/database.sqli
 mkdir -p data
 npm run db:migrate
 npm run db:seed-demo <benutzername> <passwort>
-npm run db:set-asta <benutzername> on
+npm run db:set-asta <benutzername> on # wenn gewollt
 
 # 3. Entwicklungsserver starten (http://localhost:5173)
 npm run dev
@@ -394,7 +392,7 @@ npm run format                # Automatische Formatierung
 
 = Coding-Guidelines
 
-Alle Regeln sind direkt aus `tsconfig.json`, `eslint.config.js`, `prettier.config.js`, `vite.config.ts` und `.github/workflows/deploy.yml` abgeleitet:
+Alle Regeln können direkt aus `tsconfig.json`, `eslint.config.js`, `prettier.config.js`, `vite.config.ts` und `.github/workflows/deploy.yml` abgeleitet werden:
 
 #table(
   columns: (24%, 76%),
@@ -405,7 +403,7 @@ Alle Regeln sind direkt aus `tsconfig.json`, `eslint.config.js`, `prettier.confi
   [Linting (ESLint)], [Flat Config mit `@eslint/js`, `typescript-eslint`, `eslint-plugin-svelte` und `eslint-config-prettier` (`no-undef` deaktiviert wegen TS).],
   [Imports & Grenzen], [`#lib/*`-Alias nutzen; Datenbank- und Serverlogik strikt unter `src/lib/server/` bzw. `*.server.ts`.],
   [Namenskonventionen], [`PascalCase.svelte` (Komponenten), `camelCase` (Funktionen/Variablen), `*.svelte.ts` (Runes-Module), `snake_case` (DB-Spalten).],
-  [Git & CI/CD], [Conventional Commits (`feat:`, `fix:`, `style:`, `docs:`, `perf:`). Feature-Branches per PR in `main`; automatische PR-Previews und `main`-Deployments über GitHub Actions.],
+  [Git & CI/CD], [Conventional Commits (`feat:`, `fix:`, `style:`, `docs:`, `perf:`). Automatische PR-Previews und `main`-Deployments über GitHub Actions.],
 )
 
 // ============================================================================
@@ -418,8 +416,8 @@ Alle Regeln sind direkt aus `tsconfig.json`, `eslint.config.js`, `prettier.confi
   "ADR-001",
   "Svelte 5 und SvelteKit 3 als Full-Stack-Framework",
   "Akzeptiert",
-  [Gesucht war ein Framework für reaktives Frontend und serverseitige Logik (Auth, DB, iCal) in einer kompakten Codebasis.],
-  [Einsatz von SvelteKit 3 mit Svelte 5 (Runes-Modus) und TypeScript. Gewählt wegen hohem Entwicklungskomfort, vorhandener Team-Erfahrung und der technisch überzeugenden Full-Stack-Architektur (SSR, Route Groups, Form Actions).],
+  [Gesucht war ein Framework für ein reaktives Frontend und serverseitige Logik (Auth, DB, iCal) in einer kompakten Codebasis.],
+  [Einsatz von SvelteKit 3 mit Svelte 5 und TypeScript. Gewählt wegen hohem Entwicklungskomfort, vorhandener Team-Erfahrung und der technisch überzeugenden Full-Stack-Architektur (SSR, Route Groups, Form Actions).],
   [Getrennte SPA + REST-API (höherer Setup- und Typ-Synchronisationsaufwand); andere Meta-Frameworks wie Next.js/Nuxt (weniger Team-Erfahrung).],
   [(+) Schnelle Entwicklung, durchgängige Typsicherheit, Einzel-Container-Betrieb. (-) Sehr junge Hauptversionen; Drittanbieter-Pakete müssen Svelte-5-kompatibel sein.],
 )
@@ -429,7 +427,7 @@ Alle Regeln sind direkt aus `tsconfig.json`, `eslint.config.js`, `prettier.confi
   "SQLite (better-sqlite3, WAL) mit Drizzle ORM",
   "Akzeptiert",
   [Strukturierte relationale Daten (Benutzer, Kurse, Module, Termine, Fokuszeiten) sollen mit minimalem Betriebsaufwand persistent gespeichert werden.],
-  [Eingebettete SQLite-Datenbank im WAL-Modus mit Drizzle ORM und versionierten SQL-Migrationen auf einem persistenten Docker-Volume. Kein separater DB-Server nötig; typsichere, SQL-nahe Queries. `[TODO: Begründung manuell ergänzen, falls weitere Gründe gegen PostgreSQL vorlagen]`],
+  [Eingebettete SQLite-Datenbank im WAL-Modus mit Drizzle ORM und versionierten SQL-Migrationen auf einem persistenten Docker-Volume. Kein separater DB-Server nötig; typsichere, SQL-nahe Queries.],
   [TypeORM (in Woche 1 initial getestet, wegen Konfigurations- und Typisierungs-Overhead nach 24 h verworfen); PostgreSQL/MySQL (mehr Infrastruktur-Overhead); Prisma.],
   [(+) Einfaches lokales Onboarding, sehr geringe Latenz, atomare Transaktionen. (-) Ausgelegt auf Single-Instance-Betrieb; natives Addon braucht Build-Tools im Dockerfile.],
 )
@@ -440,7 +438,7 @@ Alle Regeln sind direkt aus `tsconfig.json`, `eslint.config.js`, `prettier.confi
   "Akzeptiert",
   [Persönliche Studiendaten und AStA-Aktionen müssen geschützt und Sessions beim Logout sofort widerrufbar sein. Ursprüngliches Argon2-Hashing der Session-Tokens pro Request verlangsamte zudem die Seitenladezeiten.],
   [Passwörter werden mit Argon2 gehasht. Session-Cookies (`<id>:<uuid>`) werden serverseitig per schnellem SHA-256-Hash und `timingSafeEqual` gegen die `session`-Tabelle geprüft (ausreichend bei hoch-entropischen UUIDs). Zentraler Zugriffsschutz in `src/hooks.server.ts` für alle `/(auth)`-Routen.],
-  [Stateless JWTs (kein sofortiger Logout ohne Sperrliste); Argon2 auch für Session-Tokens (Performance-Engpass bei jedem Request); Hochschul-SSO/OAuth `[TODO: Begründung manuell ergänzen, z. B. fehlende HWR-Schnittstelle]`.],
+  [Stateless JWTs (kein sofortiger Logout ohne Sperrliste); Argon2 auch für Session-Tokens (Performance-Engpass bei jedem Request); Hochschul-SSO/OAuth.],
   [(+) Sofortiger Logout, schnelle Requests, Schutz gegen Timing-Angriffe und vergessene Auth-Checks. (-) Zwei lokale SQLite-Reads pro geschütztem Request.],
 )
 
