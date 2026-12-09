@@ -51,7 +51,7 @@
       set text(size: 8.5pt, fill: muted-color)
       grid(
         columns: (1fr, 1fr),
-        align(left)[Stand: 29. November 2026],
+        align(left)[Stand: 9. Dezember 2026],
         align(right)[Seite #counter(page).display("1 von 1", both: true)],
       )
     }
@@ -168,7 +168,7 @@
     columns: (28%, 72%),
     row-gutter: 10pt,
     [*Version*], [`1.0.0`],
-    [*Datum*], [29. November 2026],
+    [*Datum*], [9. Dezember 2026],
     [*Modul/Gruppe*], [Modul Software-Engineering, Gruppe F (HWR Berlin)],
     [*Team*], [Melvin Focke, Finn Margraf, Oleksii Khmara, Marc-Michel Münch],
   )
@@ -178,11 +178,6 @@
 // INHALTSVERZEICHNIS
 // ============================================================================
 
-#outline(
-  title: [Inhaltsverzeichnis],
-  depth: 2,
-  indent: 1.4em,
-)
 
 // ============================================================================
 // KAPITEL 1: SYSTEM- & ARCHITEKTURÜBERSICHT
@@ -194,7 +189,7 @@
 
 *HWR Novice* bietet Studierenden der HWR Berlin eine übersichtlichere und besser integrierte Alternative zu den bestehenden Hochschulangeboten. Die Anwendung ist ein *Full-Stack-Monolith* auf Basis von SvelteKit 3 (Svelte 5) und TypeScript mit eingebetteter SQLite-Datenbank in einem einzelnen Node.js-Prozess.
 
-Funktionsumfang: Authentifizierung (inkl. optionaler AStA-Rolle), Dashboard (Agenda, ECTS, Klausuren, Fokuszeit, Semesterverlauf), Kalender mit HWR-Stundenplan und iCal-Export, Modulverwaltung sowie Pomodoro-Lern-Timer. Zugunsten einer stabilen und termingerechten Kernplattform wurde der Umfang bewusst fokussiert (u. a. Verzicht auf eine ursprünglich angedachte LLM-Integration; siehe ADR-005). Die Umsetzung erfolgte im Team anhand klarer, kompetenzorientierter Zuständigkeiten (UI/Styling, Backend/Auth/Kalender, AStA-Events sowie Architektur/Sync/Dashboard/DevOps).
+Funktionsumfang: Authentifizierung (inkl. optionaler AStA-Rolle), Dashboard (Agenda, ECTS, Klausuren, Fokuszeit, Semesterverlauf), Kalender mit HWR-Stundenplan und iCal-Export, Modulverwaltung sowie Pomodoro-Lern-Timer. Zugunsten einer stabilen und termingerechten Kernplattform wurde der Umfang bewusst fokussiert (u. a. Verzicht auf eine ursprünglich angedachte LLM-Integration; siehe ADR-005). Die fachlichen Anforderungen sind in der separaten Anforderungsanalyse (Anf. 1–20) beschrieben; die ADRs unten nennen jeweils die zugehörigen Anforderungen. Die Umsetzung erfolgte im Team anhand klarer, kompetenzorientierter Zuständigkeiten (UI/Styling, Backend/Auth/Kalender, AStA-Events sowie Architektur/Sync/Dashboard/DevOps).
 
 == Schichtenarchitektur
 
@@ -334,7 +329,7 @@ Das Schema (`src/lib/server/db/schema.ts`) umfasst *9 Tabellen*. Primärschlüss
 == Voraussetzungen
 
 - *Node.js >= 26 (lts)* (im Docker-Image `node:26-slim`) und *npm*.
-- *Native Build-Tools:* `python3`, `make`, C++-Compiler (optional, für `better-sqlite3` und `argon2`).
+- *Native Build-Tools:* `python3`, `make`, C++-Compiler (erforderlich, falls für die Plattform kein vorkompiliertes Binary von `better-sqlite3` bzw. `argon2` verfügbar ist).
 - *Docker* (optional, für containerisierten Betrieb).
 
 == Lokales Setup, Build und Docker
@@ -392,7 +387,7 @@ npm run format                # Automatische Formatierung
 
 = Coding-Guidelines
 
-Alle Regeln können direkt aus `tsconfig.json`, `eslint.config.js`, `prettier.config.js`, `vite.config.ts` und `.github/workflows/deploy.yml` abgeleitet werden:
+Die Konventionen sind größtenteils in `tsconfig.json`, `eslint.config.js`, `prettier.config.js`, `vite.config.ts` und `.github/workflows/deploy.yml` hinterlegt, der Rest ist Teamabsprache:
 
 #table(
   columns: (24%, 76%),

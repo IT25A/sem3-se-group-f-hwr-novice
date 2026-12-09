@@ -6,7 +6,7 @@
 #set document(
   title: "HWR Novice – Lessons Learned & RAID-Log",
   author: "Team Gruppe F (HWR Berlin)",
-  date: datetime(year: 2026, month: 11, day: 29),
+  date: datetime(year: 2026, month: 12, day: 9),
 )
 
 // Farben & Design-Tokens
@@ -59,7 +59,7 @@
     set text(size: 8pt, fill: muted-color)
     grid(
       columns: (1fr, 1fr),
-      align(left)[Projektzeitraum: Wo 1–5 (22.10.–22.11.2026) | Stand: 29.11.2026],
+      align(left)[Projektzeitraum: Wo 1–5 (22.10.–22.11.2026) | Stand: 9.12.2026],
       align(right)[Seite #counter(page).display("1 von 1", both: true)],
     )
   },
