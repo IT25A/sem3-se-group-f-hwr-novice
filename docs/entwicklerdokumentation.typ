@@ -62,7 +62,6 @@
 #set heading(numbering: "1.1")
 
 #show heading.where(level: 1): it => {
-  pagebreak(weak: true)
   v(0.4em)
   set text(size: 15.5pt, weight: "bold", fill: primary-color)
   block(below: 0.8em)[
@@ -286,31 +285,6 @@ Interne Module unter `src/lib/` werden über das Subpath-Mapping `#lib/*` import
 
 Das Schema (`src/lib/server/db/schema.ts`) umfasst *9 Tabellen*. Primärschlüssel sind UUID-Strings (außer Verknüpfungstabellen), Zeitstempel sind Integer-Timestamps. Schema-Änderungen werden über `drizzle-kit generate` als SQL-Migrationen unter `drizzle/` versioniert.
 
-#table(
-  columns: (18%, 27%, 55%),
-  [Tabelle], [Schlüssel & Constraints], [Wesentliche Attribute & Zweck],
-  [`course`], [PK: `id` \ Unique: `(study, course_part, cohort)`], [HWR-Kurs inkl. `synced_at` für das Sync-Intervall.],
-  [`user`], [PK: `id`, Unique: `name`, `ical_token` \ FK: `course_id` (`SET NULL`)], [Benutzerkonto mit `password_hash`, `asta_member` und iCal-Feed-Optionen (`ical_lessons`, `ical_private`, `ical_public`).],
-  [`session`], [PK: `id` \ FK: `userId` (`CASCADE`)], [Aktive Sessions mit SHA-256-`token_hash`.],
-  [`module`], [PK: `id`, Unique: `(user_id, code)` \ FK: `user_id` (`CASCADE`)], [Persönliche Module mit `code`, `name`, `lp`, `presence_le`, `exam_le`, `self_study_le`.],
-  [`lesson`], [PK: `id`, Unique: `(course_id, key)` \ FK: `course_id` (`CASCADE`)], [Archivierte & aktuelle Vorlesungen/Klausuren (`code`, `kind`, `title`, `location`, `starts_at`, `ends_at`).],
-  [`lesson_assignment`], [PK: `(user_id, title)` \ FK: `user_id`, `module_id` (`CASCADE`)], [Manuelle Zuordnung eines Vorlesungstitels zu einem Modul (überschreibt Code-Matching).],
-  [`module_pass`], [PK: `(user_id, module_id)` \ FK: `user_id`, `module_id` (`CASCADE`)], [Markiert bestandene Module (`passed_at`) für die ECTS-Berechnung.],
-  [`pomodoro`], [PK: `id` \ FK: `user_id` (`CASCADE`), `module_id` (`SET NULL`)], [Fokus-/Pauseneinheiten (`type`, `planned_duration`, `started_at`, `ended_at`, `status`).],
-  [`events`], [PK: `id` \ FK: `user_id` (`CASCADE`)], [Termine (`type`: `private`/`public`/`global`, `title`, `start`, `end`, `location`, `description`).],
-)
-
-*Zentrale Relationen auf einen Blick:*
-#table(
-  columns: (30%, 14%, 56%),
-  [Beziehung], [Kardinalität], [Löschverhalten & Fachregel],
-  [`course` → `user` / `lesson`], [`1 : N`], [Kurs weg → `user.course_id = NULL`, `lesson` wird gelöscht (`CASCADE`).],
-  [`user` → `session` / `module` / `events` / `pomodoro`], [`1 : N`], [Benutzer weg → alle abhängigen Datensätze werden gelöscht (`CASCADE`).],
-  [`module` → `pomodoro`], [`1 : N`], [Modul weg → Lernhistorie bleibt erhalten (`module_id = NULL`).],
-  [`user` ↔ `module` (`module_pass`)], [`N : M`], [Speichert bestandene Module pro Benutzer (`CASCADE`).],
-  [`user` ↔ `module` (`lesson_assignment`)], [`N : M`], [Verknüpft Vorlesungstitel manuell mit einem Modul (`CASCADE`); überschreibt automatisches `code`-Matching (`linkLessons`).],
-)
-
 *Berechtigungsmodell für Kalender-Termine (`events`):*
 #table(
   columns: (20%, 26%, 27%, 27%),
@@ -359,16 +333,6 @@ docker run --name hwr-novice -p 3000:3000 \
 ```
 Beim Container-Start laufen Migrationen automatisch (`node scripts/migrate.js && exec node build`); ein `HEALTHCHECK` prüft regelmäßig `GET /health`.
 
-== Qualitätssicherung & Tests
-
-Aktuell ist *kein automatisiertes Unit- oder E2E-Test-Framework* eingerichtet. Die Qualitätssicherung erfolgt über statische Prüfungen vor jedem Commit/PR sowie manuelle Tests mit `db:seed-demo`:
-
-```sh
-npm run check                 # svelte-kit sync + TypeScript-/Svelte-Typprüfung
-npm run lint                  # Prettier-Check + ESLint
-npm run format                # Automatische Formatierung
-```
-
 == Umgebungsvariablen
 
 #table(
@@ -379,26 +343,6 @@ npm run format                # Automatische Formatierung
   [`TZ`], [Optional (`Europe/Berlin`)], [Zeitzone für Tagesgrenzen und Datumsberechnungen.],
   [`HOST` / `PORT`], [Optional (`0.0.0.0` / `3000`)], [Bind-Adresse und Port des Node-Servers im Container.],
   [`DEMO_NOW`], [Optional (`seed-demo.js`)], [Optionaler ISO-Zeitstempel für deterministische Demo-Daten.],
-)
-
-// ============================================================================
-// KAPITEL 4: CODING-GUIDELINES
-// ============================================================================
-
-= Coding-Guidelines
-
-Die Konventionen sind größtenteils in `tsconfig.json`, `eslint.config.js`, `prettier.config.js`, `vite.config.ts` und `.github/workflows/deploy.yml` hinterlegt, der Rest ist Teamabsprache:
-
-#table(
-  columns: (24%, 76%),
-  [Bereich], [Verbindliche Konvention],
-  [TypeScript], [`strict: true`; explizite Typen statt implizitem `any`.],
-  [Svelte 5], [Erzwungener Runes-Modus (`runes: true` in `vite.config.ts`): `$props()`, `$state()`, `$derived()` statt Svelte-4-Syntax.],
-  [Formatierung (Prettier)], [Tabs (`useTabs: true`), Single Quotes, kein Trailing Comma, max. 100 Zeichen Zeilenbreite. Ignoriert: Lockfiles, `/static/`, `/drizzle/`.],
-  [Linting (ESLint)], [Flat Config mit `@eslint/js`, `typescript-eslint`, `eslint-plugin-svelte` und `eslint-config-prettier` (`no-undef` deaktiviert wegen TS).],
-  [Imports & Grenzen], [`#lib/*`-Alias nutzen; Datenbank- und Serverlogik strikt unter `src/lib/server/` bzw. `*.server.ts`.],
-  [Namenskonventionen], [`PascalCase.svelte` (Komponenten), `camelCase` (Funktionen/Variablen), `*.svelte.ts` (Runes-Module), `snake_case` (DB-Spalten).],
-  [Git & CI/CD], [Conventional Commits (`feat:`, `fix:`, `style:`, `docs:`, `perf:`). Automatische PR-Previews und `main`-Deployments über GitHub Actions.],
 )
 
 // ============================================================================
